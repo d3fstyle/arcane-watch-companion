@@ -1,0 +1,47 @@
+tasks.register("injectWatchCompanionManifest") {
+    doLast {
+        def manifestFile = file("src/main/AndroidManifest.xml")
+        if (!manifestFile.exists()) {
+            return
+        }
+        def text = manifestFile.getText("UTF-8")
+        text = text.replace(
+            '<uses-permission android:name="foreground_service"/>',
+            ''
+        )
+        def requiredPermissions = [
+            'android.permission.FOREGROUND_SERVICE',
+            'android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE',
+            'android.permission.POST_NOTIFICATIONS',
+        ]
+        requiredPermissions.each { perm ->
+            if (!text.contains(perm)) {
+                def tag = '<uses-permission android:name="' + perm + '"/>'
+                text = text.replaceFirst(
+                    '(?s)(<manifest[^>]*>)',
+                    '$1\n    ' + tag
+                )
+            }
+        }
+        def listenerService = '''
+        <service
+            android:name="watchcompanion.WatchNotificationListener"
+            android:label="Watch Companion Notifications"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="watchcompanion.BleCompanionService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+'''
+        if (!text.contains("WatchNotificationListener")) {
+            text = text.replace("</application>", listenerService + "\n    </application>")
+        }
+        manifestFile.write(text, "UTF-8")
+    }
+}
+tasks.named("preBuild").configure { dependsOn("injectWatchCompanionManifest") }

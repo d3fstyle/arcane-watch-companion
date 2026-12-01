@@ -1,0 +1,56 @@
+# This project was generated with 0.3.26 using template: https://github.com/beeware/briefcase-template @ main
+[tool.briefcase]
+project_name = "Watch Companion"
+bundle = "com.example"
+version = "0.0.1"
+url = "https://example.com/watch-companion"
+license.file = "LICENSE"
+author = "Watch Companion Dev"
+author_email = "dev@example.com"
+
+[tool.briefcase.app.watchcompanion]
+formal_name = "Watch Companion"
+description = "BLE companion app for ESP32-S3 smartwatch"
+long_description = """More details about the app should go here.
+"""
+sources = [
+    "src/watchcompanion",
+]
+test_sources = [
+    "tests",
+]
+requires = [
+    "toga-core==0.4.7",
+    "toga-android==0.4.7",
+    "rubicon-java>=0.2.6",
+    "travertino==0.3.0",
+]
+test_requires = [
+    "pytest>=8.0",
+]
+
+[tool.briefcase.app.watchcompanion.android]
+version_code = 1
+base_theme = "Theme.AppCompat.NoActionBar"
+permission.bluetooth = "Connect to and list paired Bluetooth devices"
+permission.camera = "Capture camera video for Baby Monitor"
+permission."android.permission.FOREGROUND_SERVICE" = "Keep the watch BLE link alive in the background"
+permission."android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" = "Maintain a connected Bluetooth device session"
+permission."android.permission.POST_NOTIFICATIONS" = "Show the ongoing BLE companion notification"
+build_gradle_extra_content = """
+chaquopy {
+    defaultConfig {
+        staticProxy "watchcompanion.android.ble_bridge"
+        staticProxy "watchcompanion.android.notification_listener"
+        staticProxy "watchcompanion.android.ble_foreground"
+    }
+}
+android {
+    sourceSets {
+        main {
+            res.srcDirs += ["../../../../../resources/android/res"]
+        }
+    }
+}
+apply from: "../../../../../resources/android/watchcompanion_manifest.gradle"
+"""
