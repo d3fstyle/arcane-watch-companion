@@ -6,6 +6,8 @@ date to an ESP32-S3 smartwatch over Bluetooth. When the "Send Time Update"
 button connects to a bonded device, the watch receives an ISO-8601 timestamp so
 it can adjust its internal RTC.
 
+Used to connect to the [ArcaneWatch](https://github.com/d3fstyle/arcane-watch)
+
 Current feature set
 -------------------
 
